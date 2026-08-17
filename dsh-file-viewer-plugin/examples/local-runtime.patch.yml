@@ -1,0 +1,11 @@
+# Local runtime example. Install the optional runtime beside this plugin:
+#   dsh plugin --profile web add ./dsh-file-viewer-plugin
+#   dsh plugin --profile web add @file-viewer/web-full@2.2.9
+- insert:
+    - id: dsh-file-viewer
+      name: dsh-file-viewer-plugin
+      config:
+        maxFileSizeMb: 100
+        serveRuntime: true
+        runtimeUrl: /dsh-file-viewer/runtime.js
+        assetBaseUrl: /dsh-file-viewer/runtime/

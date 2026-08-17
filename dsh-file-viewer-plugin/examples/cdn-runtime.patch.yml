@@ -1,0 +1,9 @@
+# Profile overlay for a bundle that has already installed dsh-file-viewer-plugin.
+# Fully private preview bytes still never leave the browser; only renderer code
+# and static runtime assets come from the trusted public host.
+- id: dsh-file-viewer
+  config:
+    serveRuntime: false
+    maxFileSizeMb: 100
+    runtimeUrl: 'https://unpkg.com/@file-viewer/web-full@2.2.9/dist/flyfish-file-viewer-web-full.iife.js'
+    assetBaseUrl: 'https://unpkg.com/@file-viewer/web-full@2.2.9/dist/'

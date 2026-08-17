@@ -1,0 +1,6 @@
+# Insert the File Viewer bundle. The same package carries:
+# - the Node half (this export), which serves preview bytes and optional runtime files;
+# - the browser half (dsh.client.exports["./client"]), which contributes the UI.
+- insert:
+    - id: dsh-file-viewer
+      name: dsh-file-viewer-plugin
