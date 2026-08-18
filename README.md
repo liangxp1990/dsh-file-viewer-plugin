@@ -22,7 +22,7 @@ From a checkout:
 ```sh
 npm install
 npm run build
-dsh plugin --profile web add ./dsh-file-viewer-plugin
+dsh plugin --profile web add .
 dsh --profile web
 ```
 
@@ -66,7 +66,7 @@ If you use a source checkout of Harness with a linked plugin, make sure `@file-v
 After installing this bundle, apply [`examples/cdn-runtime.patch.yml`](examples/cdn-runtime.patch.yml) as a profile or `--patch` overlay:
 
 ```sh
-pnpm dsh --profile web --patch /absolute/path/to/dsh-file-viewer-plugin/examples/cdn-runtime.patch.yml
+pnpm dsh --profile web --patch /absolute/path/to/this-repo/examples/cdn-runtime.patch.yml
 ```
 
 The preview file itself is always fetched from your Harness origin; only renderer code and static runtime assets come from the configured host. `unpkg` is used in the example because the current `2.2.9` jsDelivr edge response is not executable.
