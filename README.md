@@ -17,13 +17,57 @@ The plugin intentionally changes the produced-file chips shown at the end of a t
 
 ## Install into a Harness profile
 
-From a checkout:
+This package is a Harness **bundle**, not a standalone application. A runnable Web profile must compose:
+
+1. `@deepseek-ai/dsh-base` — inserted automatically when `dsh plugin` creates a profile;
+2. `@deepseek-ai/dsh-web-app` — the Web surface;
+3. `dsh-file-viewer-plugin` — this preview bundle.
+
+The commands below use a new profile named `file-viewer`.
+
+Use the `@deepseek-ai/dsh-web-app` version matching your installed Harness release; at packaging-verification time, the `next` dist-tag resolved to `0.1.0-rc.7`.
+
+### From a local checkout
+
+Build first: a local directory is linked by pnpm, so its `prepare` lifecycle must not be relied upon to create `lib/`.
 
 ```sh
 npm install
 npm run build
-dsh plugin --profile web add .
-dsh --profile web
+dsh plugin --profile file-viewer add @deepseek-ai/dsh-web-app@next
+dsh plugin --profile file-viewer add .
+dsh --profile file-viewer --dump-config
+```
+
+The dump must contain a `# == dsh-file-viewer-plugin` layer with the `dsh-file-viewer` row.
+
+Depending on the pnpm version and registry state, installing `dsh-web-app` can ask you to review another dependency build such as `koffi`. Put the exact key printed by pnpm under `allowBuilds` in that profile's `pnpm-workspace.yaml`, then rerun the failed `dsh plugin` command.
+
+### From GitHub
+
+Git installation follows the official Harness publish flow: the source is fetched, the package's `prepare` script builds `lib/`, and pnpm requires explicit authorization before running that script.
+
+```sh
+dsh plugin --profile file-viewer add @deepseek-ai/dsh-web-app@next
+dsh plugin --profile file-viewer add github:liangxp1990/dsh-file-viewer-plugin#<commit-sha>
+```
+
+The second command is expected to fail the first time with a package-specific `allowBuilds` key. Add the exact key printed by pnpm — for example:
+
+```yaml
+allowBuilds:
+  dsh-file-viewer-plugin@https://codeload.github.com/liangxp1990/dsh-file-viewer-plugin/tar.gz/<commit-sha>: true
+```
+
+Then rerun the same `dsh plugin ... add github:...` command. Pinning `<commit-sha>` is intentional: authorizing a build means allowing that source to execute on your machine during installation.
+
+### From a tarball
+
+A packed tarball already contains the built output and needs no Git build authorization:
+
+```sh
+npm pack
+dsh plugin --profile file-viewer add ./dsh-file-viewer-plugin-0.1.0.tgz
 ```
 
 The package carries both plugin halves required by a Harness Web bundle:
@@ -38,13 +82,6 @@ For source development, build the browser bundle after every client change:
 npm run build
 ```
 
-Git installs run the package's `prepare` build. With pnpm 10+, authorize that build in the profile's `pnpm-workspace.yaml`:
-
-```yaml
-allowBuilds:
-  dsh-file-viewer-plugin: true
-`` 
-
 ## Choose a File Viewer runtime
 
 File Viewer's renderers and WASM/worker assets are intentionally not bundled into this plugin.
@@ -54,7 +91,7 @@ File Viewer's renderers and WASM/worker assets are intentionally not bundled int
 Install the full runtime beside the plugin:
 
 ```sh
-dsh plugin --profile web add @file-viewer/web-full@2.2.9
+dsh plugin --profile file-viewer add @file-viewer/web-full@2.2.9
 ```
 
 Then use [`examples/local-runtime.patch.yml`](examples/local-runtime.patch.yml) values. The Node half serves the installed package's `dist/` from `/dsh-file-viewer/runtime/`.
@@ -66,7 +103,7 @@ If you use a source checkout of Harness with a linked plugin, make sure `@file-v
 After installing this bundle, apply [`examples/cdn-runtime.patch.yml`](examples/cdn-runtime.patch.yml) as a profile or `--patch` overlay:
 
 ```sh
-pnpm dsh --profile web --patch /absolute/path/to/this-repo/examples/cdn-runtime.patch.yml
+dsh --profile file-viewer --patch /absolute/path/to/this-repo/examples/cdn-runtime.patch.yml
 ```
 
 The preview file itself is always fetched from your Harness origin; only renderer code and static runtime assets come from the configured host. `unpkg` is used in the example because the current `2.2.9` jsDelivr edge response is not executable.

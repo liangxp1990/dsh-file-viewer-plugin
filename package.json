@@ -19,7 +19,7 @@
   ],
   "scripts": {
     "build": "node build.mjs",
-    "prepare": "npm run build",
+    "prepare": "node build.mjs",
     "test": "vitest run"
   },
   "dsh": {
